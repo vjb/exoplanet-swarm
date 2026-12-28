@@ -1,0 +1,18 @@
+{
+ "stars": "f0687a23a821324d347abc40bdb63496b5f5022bf54fc625d88df171e57ee9fd",
+ "thresholds": {
+  "min_snr": 7.1,
+  "odd_even_sigma": 4.0,
+  "odd_even_fraction": 0.1,
+  "secondary_sigma": 5.0,
+  "secondary_fraction": 0.05,
+  "v_shape_chi2": 9.0,
+  "seam_share": 0.5
+ },
+ "code": {
+  "exoplanet_swarm/lightcurve.py": "92c8d7ecd11a7d8068bfbddb82a897e8d9975fc52d8cfc1440e21bdf55baa571",
+  "exoplanet_swarm/search.py": "426d985cedd59588b0267191f831bc1263e6d25d46695f54d6b7c7cd4cabff02",
+  "exoplanet_swarm/checks.py": "5145188c458b427fcfcf3f593433344ac0261832ba18fbf29a73062cd6760335",
+  "exoplanet_swarm/rules.py": "a3eddd6d234b589b9a0b5fbcdcbc41371c197cc656e3583c48305cc24472bd29"
+ }
+}

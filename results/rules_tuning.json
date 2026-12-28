@@ -1,0 +1,900 @@
+{
+ "command": "python -m benchmark.run_rules tuning",
+ "date_utc": "2026-12-28T14:46:48+00:00",
+ "commit": "6070fe6de9ade7c05fea463f3c679236c63989dc",
+ "python": "3.13.13",
+ "packages": {
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "astropy": "8.0.3"
+ },
+ "uncommitted_changes": false,
+ "frozen_in_commit": null,
+ "settings": {
+  "stars": "f0687a23a821324d347abc40bdb63496b5f5022bf54fc625d88df171e57ee9fd",
+  "thresholds": {
+   "min_snr": 7.1,
+   "odd_even_sigma": 4.0,
+   "odd_even_fraction": 0.1,
+   "secondary_sigma": 5.0,
+   "secondary_fraction": 0.05,
+   "v_shape_chi2": 9.0,
+   "seam_share": 0.5
+  },
+  "code": {
+   "exoplanet_swarm/lightcurve.py": "92c8d7ecd11a7d8068bfbddb82a897e8d9975fc52d8cfc1440e21bdf55baa571",
+   "exoplanet_swarm/search.py": "426d985cedd59588b0267191f831bc1263e6d25d46695f54d6b7c7cd4cabff02",
+   "exoplanet_swarm/checks.py": "5145188c458b427fcfcf3f593433344ac0261832ba18fbf29a73062cd6760335",
+   "exoplanet_swarm/rules.py": "a3eddd6d234b589b9a0b5fbcdcbc41371c197cc656e3583c48305cc24472bd29"
+  }
+ },
+ "light_curves_sha256": "78eeb0aee2fb51852dfa2a2efec2ae17dee60c1e893282b35ce93c694d8faab9",
+ "summary": {
+  "tp": 8,
+  "fn": 0,
+  "tn": 8,
+  "fp": 0,
+  "stars": 16,
+  "correct": 16,
+  "accuracy": 1.0,
+  "published_period_found": 16
+ },
+ "stars": [
+  {
+   "kepid": "6032517",
+   "label": "false_alarm",
+   "quarters": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "published_period_found": true,
+   "verdict": "false_alarm",
+   "flags": [
+    "shape"
+   ],
+   "candidate": {
+    "period": 1.7914297457656194,
+    "mid_time": 261.9779310669813,
+    "duration": 0.09808133333333334,
+    "depth": 0.00022313949052550812,
+    "snr": 21.88086956673448,
+    "events": 273
+   },
+   "measurements": {
+    "odd_even": {
+     "testable": true,
+     "odd_depth_ppm": 227.753581748221,
+     "even_depth_ppm": 218.36442416090938,
+     "difference_sigma": 0.45966116423132736,
+     "difference_fraction": 0.041225071040556525
+    },
+    "secondary_eclipse": {
+     "testable": true,
+     "phase": 0.876004954725504,
+     "depth_ppm": 15.31160150402969,
+     "sigma": 1.1767636259374346,
+     "fraction_of_main_depth": 0.06861896774958957
+    },
+    "shape": {
+     "testable": true,
+     "ingress_fraction": 0.45,
+     "v_better_than_flat_by": 14.126247642474567,
+     "fitted_depth_ppm": 327.89401079196153,
+     "duration_vs_sun_like_star": 1.065739505964725
+    },
+    "quarter_seams": {
+     "testable": true,
+     "dips": 273,
+     "dips_near_breaks": 19,
+     "signal_share_near_breaks": 0.07108055095502548,
+     "snr_without_them": 20.73908093493985
+    }
+   }
+  },
+  {
+   "kepid": "6890618",
+   "label": "false_alarm",
+   "quarters": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "published_period_found": true,
+   "verdict": "false_alarm",
+   "flags": [
+    "shape"
+   ],
+   "candidate": {
+    "period": 1.5740969742389577,
+    "mid_time": 260.54817765488497,
+    "duration": 0.16346888888888889,
+    "depth": 0.0011048396276759139,
+    "snr": 23.3809072416812,
+    "events": 308
+   },
+   "measurements": {
+    "odd_even": {
+     "testable": true,
+     "odd_depth_ppm": 1113.2645246442255,
+     "even_depth_ppm": 1096.3294814266415,
+     "difference_sigma": 0.17886338490141301,
+     "difference_fraction": 0.015212056831682594
+    },
+    "secondary_eclipse": {
+     "testable": true,
+     "phase": 0.49328423529791265,
+     "depth_ppm": 61.783117002048705,
+     "sigma": 1.2622774259489202,
+     "fraction_of_main_depth": 0.05592043899802238
+    },
+    "shape": {
+     "testable": true,
+     "ingress_fraction": 0.4,
+     "v_better_than_flat_by": 586.7677919088526,
+     "fitted_depth_ppm": 1483.204591046261,
+     "duration_vs_sun_like_star": 1.8544818204006128
+    },
+    "quarter_seams": {
+     "testable": true,
+     "dips": 308,
+     "dips_near_breaks": 25,
+     "signal_share_near_breaks": 0.07645836875364963,
+     "snr_without_them": 22.422864325671537
+    }
+   }
+  },
+  {
+   "kepid": "9631762",
+   "label": "planet",
+   "quarters": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "published_period_found": true,
+   "verdict": "planet",
+   "flags": [],
+   "candidate": {
+    "period": 10.356079597538027,
+    "mid_time": 268.8782175148066,
+    "duration": 0.10580354274076764,
+    "depth": 0.000578145011602134,
+    "snr": 28.057368094069655,
+    "events": 45
+   },
+   "measurements": {
+    "odd_even": {
+     "testable": true,
+     "odd_depth_ppm": 578.4347469396583,
+     "even_depth_ppm": 577.7919159276464,
+     "difference_sigma": 0.015203004874881057,
+     "difference_fraction": 0.0011113284867703371
+    },
+    "secondary_eclipse": {
+     "testable": true,
+     "phase": 0.7739046699214713,
+     "depth_ppm": 37.84595634452345,
+     "sigma": 1.6010179109501932,
+     "fraction_of_main_depth": 0.06546100992836752
+    },
+    "shape": {
+     "testable": true,
+     "ingress_fraction": 0.25,
+     "v_better_than_flat_by": -13.340456604903807,
+     "fitted_depth_ppm": 629.5968585696522,
+     "duration_vs_sun_like_star": 0.640569683714995
+    },
+    "quarter_seams": {
+     "testable": true,
+     "dips": 45,
+     "dips_near_breaks": 4,
+     "signal_share_near_breaks": 0.07411761282146487,
+     "snr_without_them": 27.158530144969248
+    }
+   }
+  },
+  {
+   "kepid": "11553706",
+   "label": "false_alarm",
+   "quarters": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "published_period_found": true,
+   "verdict": "false_alarm",
+   "flags": [
+    "secondary_eclipse"
+   ],
+   "candidate": {
+    "period": 3.719836951382308,
+    "mid_time": 261.54033790672037,
+    "duration": 0.10625477777777778,
+    "depth": 0.002069289371154353,
+    "snr": 38.95646765759777,
+    "events": 131
+   },
+   "measurements": {
+    "odd_even": {
+     "testable": true,
+     "odd_depth_ppm": 2033.8195480727838,
+     "even_depth_ppm": 2104.7939317741993,
+     "difference_sigma": 0.6666043163294874,
+     "difference_fraction": 0.03372034793049254
+    },
+    "secondary_eclipse": {
+     "testable": true,
+     "phase": 0.49987637507072136,
+     "depth_ppm": 190.47470630184037,
+     "sigma": 25.7952356224619,
+     "fraction_of_main_depth": 0.0920483664377902
+    },
+    "shape": {
+     "testable": true,
+     "ingress_fraction": 0.35,
+     "v_better_than_flat_by": -130.22589136976467,
+     "fitted_depth_ppm": 2530.1387650380448,
+     "duration_vs_sun_like_star": 0.9049789208288394
+    },
+    "quarter_seams": {
+     "testable": true,
+     "dips": 131,
+     "dips_near_breaks": 9,
+     "signal_share_near_breaks": 0.06019332376444356,
+     "snr_without_them": 37.618711876942804
+    }
+   }
+  },
+  {
+   "kepid": "11614617",
+   "label": "planet",
+   "quarters": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "published_period_found": true,
+   "verdict": "planet",
+   "flags": [],
+   "candidate": {
+    "period": 24.756788320997913,
+    "mid_time": 265.87780671018646,
+    "duration": 0.2881159580634254,
+    "depth": 0.0003965151790818297,
+    "snr": 15.292684340797072,
+    "events": 17
+   },
+   "measurements": {
+    "odd_even": {
+     "testable": true,
+     "odd_depth_ppm": 416.7837876562646,
+     "even_depth_ppm": 377.3905416581835,
+     "difference_sigma": 0.7093460085380278,
+     "difference_fraction": 0.09451722251387105
+    },
+    "secondary_eclipse": {
+     "testable": true,
+     "phase": 0.2647612428944788,
+     "depth_ppm": 47.09887099915688,
+     "sigma": 2.6862204670927876,
+     "fraction_of_main_depth": 0.11878201260344937
+    },
+    "shape": {
+     "testable": true,
+     "ingress_fraction": 0.15,
+     "v_better_than_flat_by": -26.591109364995532,
+     "fitted_depth_ppm": 436.0380394746846,
+     "duration_vs_sun_like_star": 1.304569367481149
+    },
+    "quarter_seams": {
+     "testable": true,
+     "dips": 17,
+     "dips_near_breaks": 3,
+     "signal_share_near_breaks": 0.14005576097015063,
+     "snr_without_them": 17.72133211087747
+    }
+   }
+  },
+  {
+   "kepid": "11624249",
+   "label": "planet",
+   "quarters": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "published_period_found": true,
+   "verdict": "planet",
+   "flags": [],
+   "candidate": {
+    "period": 1.827103022816763,
+    "mid_time": 261.8759492541145,
+    "duration": 0.08173444444444444,
+    "depth": 0.0009658672517743864,
+    "snr": 120.21879632292277,
+    "events": 266
+   },
+   "measurements": {
+    "odd_even": {
+     "testable": true,
+     "odd_depth_ppm": 970.0702014047595,
+     "even_depth_ppm": 961.7693749156042,
+     "difference_sigma": 0.5162448911391537,
+     "difference_fraction": 0.008556933794208731
+    },
+    "secondary_eclipse": {
+     "testable": true,
+     "phase": 0.5368133712686092,
+     "depth_ppm": 10.497918553450427,
+     "sigma": 1.5549078795997178,
+     "fraction_of_main_depth": 0.010868904121311486
+    },
+    "shape": {
+     "testable": true,
+     "ingress_fraction": 0.2,
+     "v_better_than_flat_by": -531.3250366157197,
+     "fitted_depth_ppm": 1126.1617111773535,
+     "duration_vs_sun_like_star": 0.8822982150137393
+    },
+    "quarter_seams": {
+     "testable": true,
+     "dips": 266,
+     "dips_near_breaks": 18,
+     "signal_share_near_breaks": 0.0619069104085129,
+     "snr_without_them": 124.10941477402419
+    }
+   }
+  },
+  {
+   "kepid": "3232859",
+   "label": "false_alarm",
+   "quarters": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "published_period_found": true,
+   "verdict": "false_alarm",
+   "flags": [
+    "secondary_eclipse"
+   ],
+   "candidate": {
+    "period": 8.387337796105015,
+    "mid_time": 264.706838686514,
+    "duration": 0.058779745967093136,
+    "depth": 0.0021274508085391765,
+    "snr": 13.96774075479342,
+    "events": 56
+   },
+   "measurements": {
+    "odd_even": {
+     "testable": true,
+     "odd_depth_ppm": 2071.4111098003546,
+     "even_depth_ppm": 2188.1401567116654,
+     "difference_sigma": 0.381068692304793,
+     "difference_fraction": 0.05334623860965604
+    },
+    "secondary_eclipse": {
+     "testable": true,
+     "phase": 0.2890863084432558,
+     "depth_ppm": 808.9024170879659,
+     "sigma": 45.656779200766444,
+     "fraction_of_main_depth": 0.380221443354266
+    },
+    "shape": {
+     "testable": false,
+     "reason": "dip shorter than three readings"
+    },
+    "quarter_seams": {
+     "testable": true,
+     "dips": 56,
+     "dips_near_breaks": 5,
+     "signal_share_near_breaks": 0.10272531492885506,
+     "snr_without_them": 13.024683695435348
+    }
+   }
+  },
+  {
+   "kepid": "3849155",
+   "label": "false_alarm",
+   "quarters": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "published_period_found": true,
+   "verdict": "false_alarm",
+   "flags": [
+    "odd_even"
+   ],
+   "candidate": {
+    "period": 1.1683253499871633,
+    "mid_time": 261.7330000731917,
+    "duration": 0.05721411111111112,
+    "depth": 0.00019835768592277694,
+    "snr": 22.54883419209441,
+    "events": 300
+   },
+   "measurements": {
+    "odd_even": {
+     "testable": true,
+     "odd_depth_ppm": 266.8989815998671,
+     "even_depth_ppm": 135.36096335434186,
+     "difference_sigma": 8.184083688018015,
+     "difference_fraction": 0.4928382171301276
+    },
+    "secondary_eclipse": {
+     "testable": true,
+     "phase": 0.8325077333121081,
+     "depth_ppm": 10.453506534651998,
+     "sigma": 1.5875244487340192,
+     "fraction_of_main_depth": 0.052700284771025584
+    },
+    "shape": {
+     "testable": false,
+     "reason": "dip shorter than three readings"
+    },
+    "quarter_seams": {
+     "testable": true,
+     "dips": 300,
+     "dips_near_breaks": 17,
+     "signal_share_near_breaks": 0.039553815522176,
+     "snr_without_them": 22.250045702766197
+    }
+   }
+  },
+  {
+   "kepid": "11666881",
+   "label": "planet",
+   "quarters": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "published_period_found": true,
+   "verdict": "planet",
+   "flags": [],
+   "candidate": {
+    "period": 4.91961954282511,
+    "mid_time": 262.509238622072,
+    "duration": 0.15349635458408473,
+    "depth": 0.0003923070222962088,
+    "snr": 61.21596453423482,
+    "events": 97
+   },
+   "measurements": {
+    "odd_even": {
+     "testable": true,
+     "odd_depth_ppm": 402.6284065571419,
+     "even_depth_ppm": 381.5923001645159,
+     "difference_sigma": 1.504673176778214,
+     "difference_fraction": 0.052246950413918435
+    },
+    "secondary_eclipse": {
+     "testable": true,
+     "phase": 0.34320944652873037,
+     "depth_ppm": 15.648729995111204,
+     "sigma": 2.248303483814574,
+     "fraction_of_main_depth": 0.03988898772068305
+    },
+    "shape": {
+     "testable": true,
+     "ingress_fraction": 0.05,
+     "v_better_than_flat_by": -259.26367026790683,
+     "fitted_depth_ppm": 397.7351724835255,
+     "duration_vs_sun_like_star": 1.1910194597992416
+    },
+    "quarter_seams": {
+     "testable": true,
+     "dips": 97,
+     "dips_near_breaks": 6,
+     "signal_share_near_breaks": 0.05782862027487744,
+     "snr_without_them": 58.50316613485292
+    }
+   }
+  },
+  {
+   "kepid": "4044005",
+   "label": "false_alarm",
+   "quarters": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "published_period_found": true,
+   "verdict": "false_alarm",
+   "flags": [
+    "shape"
+   ],
+   "candidate": {
+    "period": 17.511876145711565,
+    "mid_time": 261.8514353647269,
+    "duration": 0.07202898951585635,
+    "depth": 0.0030394774551930144,
+    "snr": 42.74455969756155,
+    "events": 28
+   },
+   "measurements": {
+    "odd_even": {
+     "testable": true,
+     "odd_depth_ppm": 3063.178789899725,
+     "even_depth_ppm": 3020.8295147254853,
+     "difference_sigma": 0.27177987986473956,
+     "difference_fraction": 0.013825270439283026
+    },
+    "secondary_eclipse": {
+     "testable": true,
+     "phase": 0.6087463364659133,
+     "depth_ppm": 89.88686538543556,
+     "sigma": 3.4464265931171827,
+     "fraction_of_main_depth": 0.029573131141953975
+    },
+    "shape": {
+     "testable": true,
+     "ingress_fraction": 0.35,
+     "v_better_than_flat_by": 217.93242528486223,
+     "fitted_depth_ppm": 4386.48069248502,
+     "duration_vs_sun_like_star": 0.36603930951860386
+    },
+    "quarter_seams": {
+     "testable": true,
+     "dips": 28,
+     "dips_near_breaks": 2,
+     "signal_share_near_breaks": 0.06502628955352838,
+     "snr_without_them": 48.81327260680431
+    }
+   }
+  },
+  {
+   "kepid": "8621348",
+   "label": "false_alarm",
+   "quarters": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "published_period_found": true,
+   "verdict": "false_alarm",
+   "flags": [
+    "secondary_eclipse",
+    "shape"
+   ],
+   "candidate": {
+    "period": 11.344357755106506,
+    "mid_time": 263.5984084052508,
+    "duration": 0.15282733951444213,
+    "depth": 0.0004922366275111043,
+    "snr": 9.271961378033973,
+    "events": 39
+   },
+   "measurements": {
+    "odd_even": {
+     "testable": true,
+     "odd_depth_ppm": 443.77515035267885,
+     "even_depth_ppm": 538.7376035992069,
+     "difference_sigma": 0.8915491067463688,
+     "difference_fraction": 0.17626847023876055
+    },
+    "secondary_eclipse": {
+     "testable": true,
+     "phase": 0.4479327211421759,
+     "depth_ppm": 112.12354799550853,
+     "sigma": 7.003867390459894,
+     "fraction_of_main_depth": 0.2277838375466668
+    },
+    "shape": {
+     "testable": true,
+     "ingress_fraction": 0.4,
+     "v_better_than_flat_by": 19.05289882238644,
+     "fitted_depth_ppm": 642.9179465055854,
+     "duration_vs_sun_like_star": 0.897578371541708
+    },
+    "quarter_seams": {
+     "testable": true,
+     "dips": 39,
+     "dips_near_breaks": 0,
+     "signal_share_near_breaks": 0.0,
+     "snr_without_them": 9.271961378033973
+    }
+   }
+  },
+  {
+   "kepid": "11359879",
+   "label": "planet",
+   "quarters": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "published_period_found": true,
+   "verdict": "planet",
+   "flags": [],
+   "candidate": {
+    "period": 4.942730151675329,
+    "mid_time": 264.84538562860047,
+    "duration": 0.10552874377655824,
+    "depth": 0.009958138007396694,
+    "snr": 263.6364711634193,
+    "events": 100
+   },
+   "measurements": {
+    "odd_even": {
+     "testable": true,
+     "odd_depth_ppm": 9977.307029161357,
+     "even_depth_ppm": 9939.266247394698,
+     "difference_sigma": 0.5015759610562103,
+     "difference_fraction": 0.0038127303946318943
+    },
+    "secondary_eclipse": {
+     "testable": true,
+     "phase": 0.2081653701998474,
+     "depth_ppm": 26.346829608262883,
+     "sigma": 2.556459502386679,
+     "fraction_of_main_depth": 0.0026457586336615354
+    },
+    "shape": {
+     "testable": true,
+     "ingress_fraction": 0.2,
+     "v_better_than_flat_by": -40931.20467237791,
+     "fitted_depth_ppm": 10570.635663587067,
+     "duration_vs_sun_like_star": 0.8175476960180039
+    },
+    "quarter_seams": {
+     "testable": true,
+     "dips": 100,
+     "dips_near_breaks": 10,
+     "signal_share_near_breaks": 0.09545325411506486,
+     "snr_without_them": 262.984588153569
+    }
+   }
+  },
+  {
+   "kepid": "11554435",
+   "label": "planet",
+   "quarters": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "published_period_found": true,
+   "verdict": "planet",
+   "flags": [],
+   "candidate": {
+    "period": 9.433968132179759,
+    "mid_time": 262.7547657094297,
+    "duration": 0.10580354274076764,
+    "depth": 0.003379056197094798,
+    "snr": 59.73537875709561,
+    "events": 46
+   },
+   "measurements": {
+    "odd_even": {
+     "testable": true,
+     "odd_depth_ppm": 3397.069658164406,
+     "even_depth_ppm": 3360.3490673809183,
+     "difference_sigma": 0.32115845880538046,
+     "difference_fraction": 0.010809490083676874
+    },
+    "secondary_eclipse": {
+     "testable": true,
+     "phase": 0.8663717708399568,
+     "depth_ppm": 290.1676417665228,
+     "sigma": 2.8090861364132516,
+     "fraction_of_main_depth": 0.0858723930119894
+    },
+    "shape": {
+     "testable": true,
+     "ingress_fraction": 0.15,
+     "v_better_than_flat_by": -363.35531906474097,
+     "fitted_depth_ppm": 3617.514853744149,
+     "duration_vs_sun_like_star": 0.6607949356849694
+    },
+    "quarter_seams": {
+     "testable": true,
+     "dips": 46,
+     "dips_near_breaks": 6,
+     "signal_share_near_breaks": 0.13356583433861322,
+     "snr_without_them": 54.442411423579166
+    }
+   }
+  },
+  {
+   "kepid": "6774826",
+   "label": "false_alarm",
+   "quarters": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "published_period_found": true,
+   "verdict": "false_alarm",
+   "flags": [
+    "shape"
+   ],
+   "candidate": {
+    "period": 7.1387091092220984,
+    "mid_time": 262.7827689097885,
+    "duration": 0.08634169945354767,
+    "depth": 0.00020375217477638943,
+    "snr": 10.950578102062277,
+    "events": 63
+   },
+   "measurements": {
+    "odd_even": {
+     "testable": true,
+     "odd_depth_ppm": 211.8010617032738,
+     "even_depth_ppm": 194.91590732027606,
+     "difference_sigma": 0.4526694225914292,
+     "difference_fraction": 0.07972176459933558
+    },
+    "secondary_eclipse": {
+     "testable": true,
+     "phase": 0.5019367609044775,
+     "depth_ppm": 38.52424169207144,
+     "sigma": 2.8201621451834242,
+     "fraction_of_main_depth": 0.18907401471591842
+    },
+    "shape": {
+     "testable": true,
+     "ingress_fraction": 0.5,
+     "v_better_than_flat_by": 9.640717616984801,
+     "fitted_depth_ppm": 258.23606165534613,
+     "duration_vs_sun_like_star": 0.5917596220794182
+    },
+    "quarter_seams": {
+     "testable": true,
+     "dips": 63,
+     "dips_near_breaks": 2,
+     "signal_share_near_breaks": 0.03994202714762281,
+     "snr_without_them": 10.539184121823856
+    }
+   }
+  },
+  {
+   "kepid": "3833007",
+   "label": "planet",
+   "quarters": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "published_period_found": true,
+   "verdict": "planet",
+   "flags": [],
+   "candidate": {
+    "period": 16.217582098871663,
+    "mid_time": 261.13100414742127,
+    "duration": 0.1872753727412265,
+    "depth": 0.0007132394414263684,
+    "snr": 42.73120502535262,
+    "events": 31
+   },
+   "measurements": {
+    "odd_even": {
+     "testable": true,
+     "odd_depth_ppm": 710.84731500903,
+     "even_depth_ppm": 715.0783451192057,
+     "difference_sigma": 0.12522976365773697,
+     "difference_fraction": 0.005916876296219335
+    },
+    "secondary_eclipse": {
+     "testable": true,
+     "phase": 0.866075649869484,
+     "depth_ppm": 40.340788981763616,
+     "sigma": 2.567166453383272,
+     "fraction_of_main_depth": 0.056559952575096356
+    },
+    "shape": {
+     "testable": true,
+     "ingress_fraction": 0.15,
+     "v_better_than_flat_by": -78.37448286667563,
+     "fitted_depth_ppm": 732.8133624169759,
+     "duration_vs_sun_like_star": 0.976374884320451
+    },
+    "quarter_seams": {
+     "testable": true,
+     "dips": 31,
+     "dips_near_breaks": 3,
+     "signal_share_near_breaks": 0.09304005841272896,
+     "snr_without_them": 39.76240738903586
+    }
+   }
+  },
+  {
+   "kepid": "10525027",
+   "label": "planet",
+   "quarters": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "published_period_found": true,
+   "verdict": "planet",
+   "flags": [],
+   "candidate": {
+    "period": 3.2734669730077117,
+    "mid_time": 262.11249320699653,
+    "duration": 0.05721411111111112,
+    "depth": 0.0002295358387793306,
+    "snr": 19.998587744105155,
+    "events": 146
+   },
+   "measurements": {
+    "odd_even": {
+     "testable": true,
+     "odd_depth_ppm": 217.74047682225506,
+     "even_depth_ppm": 241.4089004029203,
+     "difference_sigma": 1.0293774963017306,
+     "difference_fraction": 0.09804287887133316
+    },
+    "secondary_eclipse": {
+     "testable": true,
+     "phase": 0.8214725379530773,
+     "depth_ppm": 20.082169321859347,
+     "sigma": 1.952304780734879,
+     "fraction_of_main_depth": 0.08749034324511645
+    },
+    "shape": {
+     "testable": false,
+     "reason": "dip shorter than three readings"
+    },
+    "quarter_seams": {
+     "testable": true,
+     "dips": 146,
+     "dips_near_breaks": 15,
+     "signal_share_near_breaks": 0.09331238794089158,
+     "snr_without_them": 18.448283257991378
+    }
+   }
+  }
+ ]
+}

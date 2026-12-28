@@ -1,21 +1,8 @@
-# Python cache
 __pycache__/
 *.pyc
-*.pyo
-
-# Environment secrets — never commit
+.pytest_cache/
+.ruff_cache/
+.venv/
 .env
-
-# Test fixture cache (regenerated on first run)
-tests/fixtures/
-
-# Auto-generated plot files (produced by tools at runtime)
-signal_plot.png
-bls_plot.png
-
-# Streamlit local state
-.streamlit/
-
-# OS noise
-.DS_Store
-Thumbs.db
+/kepler186.png
+benchmark/lightcurves/

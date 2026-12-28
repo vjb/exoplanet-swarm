@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from exoplanet_swarm.lightcurve import LightCurve, load_sample, prepare
+from exoplanet_swarm.lightcurve import LightCurve, load_sample, prepare, robust_scatter
 from exoplanet_swarm.search import find_candidate, period_grid
 from tests.signals import add_dips, quiet_star
 
@@ -14,6 +14,19 @@ def test_finds_a_planted_period_across_quarters(period):
     assert c.period == pytest.approx(period, rel=5e-4)
     assert c.depth == pytest.approx(1e-3, rel=0.15)
     assert c.snr > 20
+
+
+@pytest.mark.parametrize("swing_days, noise", [(5, 1e-4), (20, 1e-5)])
+def test_finds_a_planet_around_a_strongly_varying_star(swing_days, noise):
+    # A spotted star that swings by 2%. In the slow, quiet case a plain running median
+    # copies the star exactly, noise included, and the search used to give up.
+    lc = add_dips(quiet_star(noise=noise), period=9.4, depth=3e-3, duration=0.15)
+    swing = 1 + 0.02 * np.sin(2 * np.pi * lc.time / swing_days)
+    prepared = prepare(LightCurve(lc.time, lc.flux * swing, lc.quarter))
+    assert 0.8 * noise < robust_scatter(prepared.flux) < 3 * noise
+    c = find_candidate(prepared)
+    assert c.period == pytest.approx(9.4, rel=5e-4)
+    assert c.depth == pytest.approx(3e-3, rel=0.2)
 
 
 def test_noise_alone_stays_below_the_detection_limit():

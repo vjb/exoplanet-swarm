@@ -7,11 +7,13 @@ from pathlib import Path
 
 import numpy as np
 from scipy.ndimage import median_filter
+from scipy.signal import savgol_filter
 
 LONG_CADENCE_DAYS = 29.4244 / 60 / 24
 # A pause longer than this starts a new segment. Kepler paused about once a
 # month to send data home, and rolled between quarters.
 SEGMENT_GAP_DAYS = 0.75
+SMOOTHING_READINGS = 49  # one day
 # Days (Kepler time, BJD - 2454833) that fall in the pauses between quarters 1 to 8.
 QUARTER_BREAKS = (167.0, 259.4, 350.7, 443.0, 538.6, 629.4, 720.0)
 SAMPLE = Path(__file__).resolve().parent.parent / "data" / "kepler186_sample.csv"
@@ -113,11 +115,17 @@ def flatten(lc: LightCurve, window_days: float = 1.5, spike_sigma: float = 4.0) 
     """Divide out slow changes in each segment, then drop upward spikes.
 
     Downward outliers are kept: in a planet search they are the signal.
+
+    A running median ignores short dips, but it copies a steadily rising or falling
+    star exactly and so hides its noise. Smoothing the median afterwards fixes that.
     """
     flux = lc.flux.copy()
     for part in lc.segments():
         size = max(3, int(round(window_days / LONG_CADENCE_DAYS)) | 1)
-        flux[part] /= median_filter(flux[part], size=size, mode="nearest")
+        trend = median_filter(flux[part], size=size, mode="nearest")
+        if len(trend) >= SMOOTHING_READINGS:
+            trend = savgol_filter(trend, SMOOTHING_READINGS, polyorder=2)
+        flux[part] /= trend
     keep = flux < 1 + spike_sigma * robust_scatter(flux)
     return LightCurve(lc.time, flux, lc.quarter).keep(keep)
 

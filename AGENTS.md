@@ -26,11 +26,11 @@ python -m benchmark.estimate_cost
 
 ## Benchmark order
 
-1. `python -m benchmark.data` until it says nothing is left (about 160 MB)
+1. `python -m benchmark.data` until nothing is left (about 160 MB, in batches of 30 files)
 2. `python -m benchmark.run_rules tuning`, then adjust thresholds if needed
-3. `python -m benchmark.freeze`, then commit `benchmark/frozen.json`
+3. `python -m benchmark.freeze rules`, then commit `benchmark/frozen_rules.json`
 4. `python -m benchmark.run_rules heldout`, once
-5. `python -m benchmark.run_debate heldout --spend`, only with the owner's agreement to pay
+5. For the debate, the same with `freeze debate`, then `python -m benchmark.run_debate heldout --spend`, only with the owner's agreement to pay
 
 On GitHub, pushes to the `ci` branch run steps 1 and 2, or steps 1 and 4 once a freeze is committed.
 

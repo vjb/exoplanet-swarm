@@ -1,10 +1,19 @@
-"""Lock the stars, thresholds and rule code before the held-out stars are run."""
+"""Lock everything that could change a verdict before the held-out stars are run.
+
+    python -m benchmark.freeze rules
+    python -m benchmark.freeze debate
+"""
+import argparse
 import json
 
-from .run_rules import FROZEN, RESULTS, current_settings
+from .run_rules import RESULTS, ROOT, current_settings
 
 if __name__ == "__main__":
-    if (RESULTS / "rules_heldout.json").exists():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("part", choices=["rules", "debate"])
+    part = parser.parse_args().part
+    if list(RESULTS.glob(f"{part}_heldout*")):
         raise SystemExit("the held-out stars were already run; the settings cannot change now")
-    FROZEN.write_text(json.dumps(current_settings(), indent=1) + "\n")
-    print("written; commit benchmark/frozen.json before the held-out run")
+    path = ROOT / "benchmark" / f"frozen_{part}.json"
+    path.write_text(json.dumps(current_settings(part), indent=1) + "\n")
+    print(f"written; commit {path.name} before the held-out run")

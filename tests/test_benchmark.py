@@ -75,12 +75,12 @@ def test_download_stops_at_the_size_limit(tmp_path):
     assert (out["fetched"], out["still_to_fetch"]) == (2, 4)
 
 
-def busy(code):
-    return HTTPError("https://example.org", code, "made up", {"Retry-After": "40"}, None)
+def busy(code, retry_after="5"):
+    return HTTPError("https://example.org", code, "made up", {"Retry-After": retry_after}, None)
 
 
-def test_busy_archive_is_retried_after_waiting():
-    replies, waits = [busy(503), OSError("dropped"), b"file"], []
+def archive_with(*replies):
+    replies = list(replies)
 
     def archive(url):
         reply = replies.pop(0)
@@ -88,8 +88,32 @@ def test_busy_archive_is_retried_after_waiting():
             raise reply
         return reply
 
+    return archive
+
+
+def test_busy_archive_is_retried_after_waiting():
+    waits = []
+    archive = archive_with(busy(503), OSError("dropped"), b"file")
     assert data.patiently("u", archive, waits.append) == b"file"
-    assert waits == [40, 30]  # the archive asked for 40 seconds; the second wait is ours
+    assert waits == [15, 45]
+
+
+def test_an_archive_that_stays_busy_ends_the_batch(tmp_path):
+    with pytest.raises(data.ArchiveBusy):
+        data.patiently("u", archive_with(*[busy(503)] * 3), lambda s: None)
+    with pytest.raises(data.ArchiveBusy, match="600"):
+        data.patiently("u", archive_with(busy(503, "600")), lambda s: pytest.fail("no wait"))
+    get = archive_with(b"file", data.ArchiveBusy("made up"))  # a third request would fail
+    out = data.download([{"kepid": "1"}], tmp_path, 99, 1, get=get, pause=0)
+    assert (out["fetched"], out["still_to_fetch"]) == (1, 5)
+    assert out["stopped_by"].startswith("archive busy")
+
+
+def test_download_stops_itself_after_the_time_limit(tmp_path):
+    seconds = iter(range(0, 10_000, 200))
+    out = data.download([{"kepid": "1"}], tmp_path, 99, 1, get=lambda url: b"file", pause=0,
+                        max_minutes=7, clock=lambda: next(seconds))
+    assert (out["fetched"], out["stopped_by"]) == (2, "time limit")
 
 
 def test_refusal_is_not_retried():

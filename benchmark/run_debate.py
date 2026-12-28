@@ -58,7 +58,8 @@ def main() -> None:
     if not rules_path.exists():
         parser.error(f"run the rule check first: python -m benchmark.run_rules {args.split}")
     if args.split == "heldout":
-        require_frozen()
+        require_frozen("rules")
+        require_frozen("debate")
     stars = read_stars(args.split)
     name = f"debate_{args.split}_{args.model}_{args.effort}"
     done = run(ClaudeModel(args.model, args.effort), stars, RESULTS / f"{name}.jsonl")

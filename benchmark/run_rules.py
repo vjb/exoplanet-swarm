@@ -22,7 +22,6 @@ from .data import STARS, cache_hash, read_star, read_stars
 from .score import score
 
 ROOT = Path(__file__).resolve().parent.parent
-FROZEN = ROOT / "benchmark" / "frozen.json"
 RESULTS = ROOT / "results"
 SAME_SIGNAL = (0.5, 1.0, 2.0)
 
@@ -32,26 +31,36 @@ def text_hash(path: Path) -> str:
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
-def current_settings() -> dict:
-    code = {
-        f"exoplanet_swarm/{n}.py": text_hash(ROOT / "exoplanet_swarm" / f"{n}.py")
-        for n in ("lightcurve", "search", "checks", "rules")
+def code_hashes(*names: str) -> dict:
+    return {f"exoplanet_swarm/{n}.py": text_hash(ROOT / "exoplanet_swarm" / f"{n}.py")
+            for n in names}
+
+
+def current_settings(part: str = "rules") -> dict:
+    """Everything that could change a verdict. `part` is rules or debate."""
+    settings = {
+        "stars": text_hash(STARS),
+        "thresholds": asdict(DEFAULT),
+        "code": code_hashes("lightcurve", "search", "checks", "rules"),
     }
-    return {"stars": text_hash(STARS), "thresholds": asdict(DEFAULT), "code": code}
+    if part == "debate":
+        settings["code"].update(code_hashes("tools", "debate", "models"))
+    return settings
 
 
 def git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 
 
-def require_frozen() -> str:
+def require_frozen(part: str = "rules") -> str:
     """The commit that froze the current settings, or stop."""
-    committed = git("show", "HEAD:benchmark/frozen.json")
+    path = f"benchmark/frozen_{part}.json"
+    committed = git("show", f"HEAD:{path}")
     if not committed:
         raise SystemExit("no freeze has been committed: run python -m benchmark.freeze, commit")
-    if json.loads(committed) != current_settings():
+    if json.loads(committed) != current_settings(part):
         raise SystemExit("stars, thresholds or rule code changed since the committed freeze")
-    return git("log", "-1", "--format=%H", "--", "benchmark/frozen.json")
+    return git("log", "-1", "--format=%H", "--", path)
 
 
 def run_record(command: str) -> dict:

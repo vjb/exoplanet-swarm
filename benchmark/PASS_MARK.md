@@ -28,3 +28,24 @@ If the rule check already gets more than 35 of 40, the debate cannot pass. In th
 case it should not be run, and the rules are the answer.
 
 If the debate does not pass, the README must say so.
+
+## Order of work
+
+Added on 2026-12-28, before any tuning result existed. The pass mark above is unchanged.
+
+1. Run the rule check on the 16 tuning stars and commit the raw result.
+2. Look at the tuning mistakes. A threshold or a measurement may change only for a
+   reason that holds for stars in general, and only if every made-up signal test still
+   passes. If a change is made, run the tuning stars again and commit that result too.
+   At most three rounds. Never add an exception for one star.
+3. Freeze with `python -m benchmark.freeze rules` and commit it. The file holds a hash
+   of the star list, the thresholds and the code.
+4. Run the 40 held-out stars once. The command stops unless the committed freeze
+   matches the code exactly. Commit the raw result, good or bad. The rules never
+   change after this.
+5. The debate's prompts, tools and limits may be adjusted on the tuning stars only.
+   Freeze them the same way with `python -m benchmark.freeze debate`, commit, then run
+   the held-out stars once and apply the pass mark.
+
+A crash that leaves no result is not a run. If one is fixed after the freeze, the fix
+and a new freeze must be committed and explained before trying again.

@@ -31,6 +31,8 @@ The tuning score is not a measure of accuracy, because the rules were adjusted o
 
 The rules were frozen in commit `04d1fe5`, and the held-out run was made from that commit. The 95% range for 34 of 40 is about 71% to 93% (Wilson interval). The search found the published period, or half or double it, for 39 of 40.
 
+Were the 40 stars really unseen? The download fetches all 56 stars together, so their data was on the same computer while the rules were being adjusted, and only the scoring command was locked. The private command log of the AI assistant that did the work was searched afterwards. Every star it names during tuning is one of the 16, and results from the 40 first appear after the freeze. That log isn't published, so this part can't be checked from outside.
+
 Six false alarms were called planets: 5385439, 5982353, 7449844, 8912730, 10920086 and 11769801. The rules were not changed afterwards.
 
 ### Repeat the held-out run

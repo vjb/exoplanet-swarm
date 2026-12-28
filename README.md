@@ -62,7 +62,7 @@ flowchart TD
     R --> C
 ```
 
-The agents never see the star's name, so they can't recall the answer. The judge sees every result, including those that hurt the side that asked for them.
+The agents never see the star's name or catalogue number, so they can't simply look it up. Whether a real model could still recognise a star from its measurements hasn't been tested. The judge sees every result, including those that hurt the side that asked for them.
 
 To test both fairly, 56 Kepler stars were picked by a written rule, half planets and half false alarms. The rules were adjusted on 16 of them, then locked. The other 40 were run once.
 
@@ -83,6 +83,7 @@ pytest
 
 ## Limits
 
+- The 40 test stars' data was already on the same computer while the rules were being adjusted. Nothing shows they were used early, but the code didn't prevent it ([details](docs/PROOF.md#the-rule-checks-score)).
 - Forty stars is a small test. The true score could plausibly be anywhere from about 71% to 93%.
 - "Planet" here means "passed the tests", not a confirmed planet. Six false alarms in the test passed too.
 - Brightness alone can't catch every false alarm. For about 18% of comparable ones, NASA's reasons are not visible in the star's own light curve, such as the dip coming from a neighbouring star.

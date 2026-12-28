@@ -23,7 +23,8 @@ STAMPS = {
     3: "2009350155506", 4: "2010078095331", 5: "2010174085026",
     6: "2010265121752", 7: "2010355172524", 8: "2011073133259",
 }
-WAITS = (15, 30, 60, 120)  # seconds
+WAITS = (15, 45)  # seconds
+BUSY = (429, 502, 503, 504)
 PAUSE_BETWEEN_FILES = 0.5
 
 
@@ -41,21 +42,33 @@ def file_url(kepid: str, quarter: int) -> str:
     return f"{BASE}/{kic[:4]}/{kic}/{file_name(kepid, quarter)}"
 
 
+class ArchiveBusy(Exception):
+    """The archive keeps refusing. End this batch and leave it alone for a while."""
+
+
 def patiently(url: str, get=None, wait=time.sleep) -> bytes | None:
-    """Fetch, but when the archive is busy or the line drops, wait and try again."""
+    """Fetch. When the archive is busy or the line drops, wait and try again, twice."""
     get = get or fetch
     for pause in WAITS:
         try:
             return get(url)
         except urllib.error.HTTPError as e:
-            if e.code not in (429, 502, 503, 504):
+            if e.code not in BUSY:
                 raise
             after = e.headers.get("Retry-After", "") if e.headers else ""
-            pause = max(pause, int(after) if after.isdigit() else 0)
+            if after.isdigit() and int(after) > pause:
+                raise ArchiveBusy(f"asked us to wait {after} seconds") from e
         except OSError:  # dropped connection, timeout or part of a file
             pass
         wait(pause)
-    return get(url)
+    try:
+        return get(url)
+    except urllib.error.HTTPError as e:
+        if e.code not in BUSY:
+            raise
+        raise ArchiveBusy(f"still busy after {len(WAITS)} retries ({e.code})") from e
+    except OSError as e:
+        raise ArchiveBusy(f"still failing after {len(WAITS)} retries ({e})") from e
 
 
 def fetch(url: str) -> bytes | None:
@@ -76,8 +89,10 @@ def fetch(url: str) -> bytes | None:
 
 
 def download(stars: list[dict], cache: Path, max_files: int, max_mb: float, get=patiently,
-             pause: float = PAUSE_BETWEEN_FILES) -> dict:
-    """Fetch files not already cached. Safe to stop and run again."""
+             pause: float = PAUSE_BETWEEN_FILES, max_minutes: float = 7,
+             clock=time.monotonic) -> dict:
+    """Fetch files not already cached, until a limit is reached. Run again to carry on."""
+    started, stopped = clock(), None
     cache.mkdir(parents=True, exist_ok=True)
     missing_path = cache / "missing.json"
     missing = set(json.loads(missing_path.read_text())) if missing_path.exists() else set()
@@ -89,10 +104,21 @@ def download(stars: list[dict], cache: Path, max_files: int, max_mb: float, get=
             path = cache / name
             if path.exists() or name in missing:
                 continue
-            if fetched >= max_files or size >= max_mb * 1e6:
+            if fetched >= max_files:
+                stopped = stopped or "file limit"
+            elif size >= max_mb * 1e6:
+                stopped = stopped or "size limit"
+            elif clock() - started >= max_minutes * 60:
+                stopped = stopped or "time limit"
+            if stopped:
                 waiting += 1
                 continue
-            body = get(file_url(star["kepid"], quarter))
+            try:
+                body = get(file_url(star["kepid"], quarter))
+            except ArchiveBusy as e:
+                stopped = f"archive busy: {e}"
+                waiting += 1
+                continue
             fetched += 1
             if body is None:
                 missing.add(name)
@@ -104,7 +130,7 @@ def download(stars: list[dict], cache: Path, max_files: int, max_mb: float, get=
             size += len(body)
             time.sleep(pause)
     return {"fetched": fetched, "still_to_fetch": waiting, "not_in_archive": len(missing),
-            "cache_mb": round(size / 1e6, 1)}
+            "cache_mb": round(size / 1e6, 1), "stopped_by": stopped}
 
 
 def cache_hash(stars: list[dict], cache: Path = CACHE) -> str:
@@ -142,10 +168,12 @@ def read_star(kepid: str, cache: Path = CACHE) -> LightCurve:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--max-files", type=int, default=120, help="files to fetch this time")
+    parser.add_argument("--max-files", type=int, default=30, help="files to fetch this time")
+    parser.add_argument("--max-minutes", type=float, default=7, help="stop after this long")
     parser.add_argument("--max-mb", type=float, default=400, help="stop when the cache is this big")
     args = parser.parse_args()
-    report = download(read_stars(), CACHE, args.max_files, args.max_mb)
+    report = download(read_stars(), CACHE, args.max_files, args.max_mb,
+                      max_minutes=args.max_minutes)
     print(report)
     if report["still_to_fetch"]:
         raise SystemExit("not finished: run the same command again to carry on")

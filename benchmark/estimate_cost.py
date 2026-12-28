@@ -34,7 +34,7 @@ PRICES = {
 # (measurements per side, asked for one at a time?, output tokens per call)
 SCENARIOS = {
     "typical": ({"planet": 3, "false_alarm": 4}, False, 1000),
-    "worst": (MAX_TOOL_CALLS, True, 3000),
+    "heavy": (MAX_TOOL_CALLS, True, 3000),
 }
 
 
@@ -55,7 +55,8 @@ def per_star(measurements: dict[str, int], one_at_a_time: bool, output: int) -> 
     names = [(n, f) for f in (1, 2) for n in DESCRIPTIONS]
     for side, claim in SIDES.items():
         size = tokens(SIDE_PROMPT.format(claim=claim, limit=MAX_TOOL_CALLS[side]),
-                      json.dumps(tool_specs()), json.dumps(evidence.entries[0])) + TOOL_PROMPT_TOKENS
+                      json.dumps(tool_specs()), json.dumps(evidence.entries[0]))
+        size += TOOL_PROMPT_TOKENS
         call(size)
         results = [tokens(json.dumps(evidence.measure(n, {"period_factor": f}, side)))
                    for n, f in names[:measurements[side]]]
@@ -63,7 +64,7 @@ def per_star(measurements: dict[str, int], one_at_a_time: bool, output: int) -> 
             size += output + sum(batch)  # earlier output is sent back each time
             call(size)
     call(tokens(JUDGE_PROMPT, json.dumps(VERDICT_SCHEMA), evidence.as_text()) + 2 * 300)
-    if one_at_a_time:  # worst case includes the judge's one retry
+    if one_at_a_time:  # the heavy case includes the judge's one retry
         call(tokens(JUDGE_PROMPT, json.dumps(VERDICT_SCHEMA), evidence.as_text()) + 2 * 300)
     return total
 

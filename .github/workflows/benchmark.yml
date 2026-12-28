@@ -1,4 +1,4 @@
-# Runs on pushes to the ci branch, or by hand once it is on the default branch.
+# Runs on each push to the ci branch, or by hand once it is on the default branch.
 # Before a freeze is committed it runs the rule check on the 16 tuning stars.
 # After that it runs the 40 held-out stars, and stops if the frozen settings
 # changed. Once the held-out result is saved in the repo it does nothing.

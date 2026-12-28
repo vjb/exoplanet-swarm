@@ -20,8 +20,8 @@ class Thresholds:
     # A second dip must be real and not tiny next to the main one.
     secondary_sigma: float = 5.0
     secondary_fraction: float = 0.05
-    # A V must fit better than any flat-bottomed dip by this much chi-squared.
-    v_shape_chi2: float = 16.0
+    # A V must fit better than any flat-bottomed dip by this much chi-squared (three sigma).
+    v_shape_chi2: float = 9.0
     # Half or more of the signal beside breaks in the data.
     seam_share: float = 0.5
 

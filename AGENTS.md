@@ -13,6 +13,7 @@ Searches Kepler light curves for repeating dips and tests whether each is a plan
 - `exoplanet_swarm/models.py` model interface and the Claude adapter (paid)
 - `benchmark/` stars, labels, download, runs, scoring, pass mark
 - `tests/signals.py` made-up light curves; `tests/fake_model.py` scripted model
+- `.claude/skills/test-vetting-rule/SKILL.md` procedure for testing a new vetting rule without touching held-out stars
 
 ## Commands
 
@@ -46,4 +47,4 @@ On GitHub, pushes to the `ci` branch run steps 1 and 2, or steps 1 and 4 once a 
 
 ## Making a change
 
-Add a made-up signal with a known answer that fails first, then change the code. If a rule changes after the freeze, the held-out run stops on purpose.
+Add a made-up signal with a known answer that fails first, following [`.claude/skills/test-vetting-rule/SKILL.md`](.claude/skills/test-vetting-rule/SKILL.md), then change the code. If a rule changes after the freeze, the held-out run stops on purpose.

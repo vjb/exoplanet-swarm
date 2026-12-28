@@ -93,7 +93,7 @@ pytest
 
 ## More
 
-[What backs each claim](docs/PROOF.md) · [Lessons](LESSONS.md) · [Working on this code](AGENTS.md)
+[Proof for the claims here](docs/PROOF.md) · [Lessons learned](LESSONS.md) · [Guide for coding agents](AGENTS.md) · [Agent skill](.claude/skills/test-vetting-rule/SKILL.md)
 
 ## Credits and licence
 

@@ -1,0 +1,131 @@
+"""Download and read the benchmark light curves (NASA Kepler, MAST archive)."""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+
+from exoplanet_swarm.lightcurve import LightCurve
+
+HERE = Path(__file__).resolve().parent
+STARS = HERE / "stars.csv"
+CACHE = HERE / "lightcurves"
+BASE = "https://archive.stsci.edu/missions/kepler/lightcurves"
+# File time stamp of each quarter's 29.4 minute light curves.
+STAMPS = {
+    3: "2009350155506", 4: "2010078095331", 5: "2010174085026",
+    6: "2010265121752", 7: "2010355172524", 8: "2011073133259",
+}
+
+
+def read_stars(split: str | None = None) -> list[dict]:
+    with open(STARS, newline="") as f:
+        return [r for r in csv.DictReader(f) if split in (None, r["split"])]
+
+
+def file_name(kepid: str, quarter: int) -> str:
+    return f"kplr{int(kepid):09d}-{STAMPS[quarter]}_llc.fits"
+
+
+def file_url(kepid: str, quarter: int) -> str:
+    kic = f"{int(kepid):09d}"
+    return f"{BASE}/{kic[:4]}/{kic}/{file_name(kepid, quarter)}"
+
+
+def fetch(url: str) -> bytes | None:
+    """The file, or None if the archive does not have it."""
+    try:
+        with urllib.request.urlopen(url, timeout=60) as reply:
+            body = reply.read()
+            expected = reply.headers.get("Content-Length")
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
+    if expected and len(body) != int(expected):
+        raise OSError(f"incomplete download: {url}")
+    if not body.startswith(b"SIMPLE"):
+        raise OSError(f"not a FITS file: {url}")
+    return body
+
+
+def download(stars: list[dict], cache: Path, max_files: int, max_mb: float, get=fetch) -> dict:
+    """Fetch files not already cached. Safe to stop and run again."""
+    cache.mkdir(parents=True, exist_ok=True)
+    missing_path = cache / "missing.json"
+    missing = set(json.loads(missing_path.read_text())) if missing_path.exists() else set()
+    size = sum(p.stat().st_size for p in cache.glob("*.fits"))
+    fetched = waiting = 0
+    for star in stars:
+        for quarter in STAMPS:
+            name = file_name(star["kepid"], quarter)
+            path = cache / name
+            if path.exists() or name in missing:
+                continue
+            if fetched >= max_files or size >= max_mb * 1e6:
+                waiting += 1
+                continue
+            body = get(file_url(star["kepid"], quarter))
+            fetched += 1
+            if body is None:
+                missing.add(name)
+                missing_path.write_text(json.dumps(sorted(missing), indent=1))
+                continue
+            part = path.with_suffix(".part")
+            part.write_bytes(body)
+            part.replace(path)
+            size += len(body)
+            time.sleep(0.1)
+    return {"fetched": fetched, "still_to_fetch": waiting, "not_in_archive": len(missing),
+            "cache_mb": round(size / 1e6, 1)}
+
+
+def cache_hash(stars: list[dict], cache: Path = CACHE) -> str:
+    """One fingerprint for every downloaded file behind a result."""
+    digest = hashlib.sha256()
+    for star in stars:
+        for quarter in STAMPS:
+            path = cache / file_name(star["kepid"], quarter)
+            digest.update(path.name.encode())
+            digest.update(path.read_bytes() if path.exists() else b"missing")
+    return digest.hexdigest()
+
+
+def read_star(kepid: str, cache: Path = CACHE) -> LightCurve:
+    from astropy.io import fits
+
+    parts = []
+    for quarter in STAMPS:
+        path = cache / file_name(kepid, quarter)
+        if not path.exists():
+            continue
+        with fits.open(path) as f:
+            if f[0].header["KEPLERID"] != int(kepid) or f[0].header["QUARTER"] != quarter:
+                raise ValueError(f"{path.name} holds a different star or quarter")
+            table = f[1].data
+            good = (table["SAP_QUALITY"] == 0) & np.isfinite(table["PDCSAP_FLUX"])
+            good &= np.isfinite(table["TIME"])
+            t = np.asarray(table["TIME"][good], dtype=float)
+            parts.append((t, np.asarray(table["PDCSAP_FLUX"][good], float),
+                          np.full(len(t), quarter)))
+    if not parts:
+        raise FileNotFoundError(f"no cached light curves for {kepid}")
+    return LightCurve(*(np.concatenate(x) for x in zip(*parts)))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--max-files", type=int, default=120, help="files to fetch this time")
+    parser.add_argument("--max-mb", type=float, default=400, help="stop when the cache is this big")
+    args = parser.parse_args()
+    report = download(read_stars(), CACHE, args.max_files, args.max_mb)
+    print(report)
+    if report["still_to_fetch"]:
+        raise SystemExit("not finished: run the same command again to carry on")

@@ -17,11 +17,11 @@ pip install -r requirements.txt
 python -m exoplanet_swarm
 ```
 
-After the install it takes about 10 seconds on a laptop. You should see:
+After the install it takes about 15 seconds on a laptop. You should see:
 
 ```
 Kepler-186: 70,910 readings used over 588 days
-Strongest repeating dip: every 7.2673 days, 572 ppm deep, 16 dips seen, signal-to-noise 10.0
+Strongest repeating dip: every 7.2673 days, 579 ppm deep, 16 dips seen, signal-to-noise 10.0
   odd_even           ok
   secondary_eclipse  ok
   shape              ok
@@ -64,11 +64,15 @@ flowchart TD
 
 The agents never see the star's name, so they can't recall the answer. The judge sees every result, including those that hurt the side that asked for them.
 
-The debate has to earn its place. On 40 held-out stars it must get at least 5 more right than the rules, and the gap must be unlikely to be luck. That [pass mark](benchmark/PASS_MARK.md) and the star list were fixed before any of those stars' light curves were downloaded.
+To test both fairly, 56 Kepler stars were picked by a written rule, half planets and half false alarms. The rules were adjusted on 16 of them, then locked. The other 40 were run once.
+
+**The rule check got 34 of those 40 right.** It kept all 20 planets and caught 14 of the 20 false alarms.
+
+The debate hasn't been tried on them. To earn its place it must get at least 5 more right than the rules, so 39 of 40, and the gap must be unlikely to be luck. That [pass mark](benchmark/PASS_MARK.md) was set before any of these stars' light curves were downloaded.
 
 ## What's real and what's simulated
 
-The Kepler-186 readings, the search and the rule check are real, and so are the star labels, which come from the NASA Exoplanet Archive. The tests mostly use made-up signals, where the right answer is known. **Neither the rule check nor the debate has been scored on the benchmark stars yet, and the debate has only run with a scripted stand-in, never a real AI model.**
+The Kepler-186 readings, the search and the rule check are real, and so are the star labels, which come from the NASA Exoplanet Archive. The tests mostly use made-up signals, where the right answer is known. The rule check's score comes from real stars. **The debate has only run with a scripted stand-in, never a real AI model, so nothing here shows that agents beat the rules.** Running it on the 40 stars would cost roughly $6 with Claude Opus 5.6, or about $48 if the agents use every step and write at length. Those are estimates, not bills.
 
 ## Tests
 
@@ -79,9 +83,11 @@ pytest
 
 ## Limits
 
-- There is no accuracy figure yet. "Planet" here means "passed the tests", not a confirmed planet.
+- Forty stars is a small test. The true score could plausibly be anywhere from about 71% to 93%.
+- "Planet" here means "passed the tests", not a confirmed planet. Six false alarms in the test passed too.
 - Brightness alone can't catch every false alarm. For about 18% of comparable ones, NASA's reasons are not visible in the star's own light curve, such as the dip coming from a neighbouring star.
 - It reports only the strongest dip, up to a 50-day orbit, and needs to see it three times. Kepler-186 has five known planets and this finds one.
+- A star whose own brightness swings by about 2% every few days can hide a small planet.
 - A planet that only grazes its star also makes a V-shaped dip and will be called a false alarm.
 
 ## More

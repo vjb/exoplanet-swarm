@@ -26,6 +26,8 @@ python -m benchmark.estimate_cost
 
 ## Benchmark order
 
+Steps 1 to 4 are done and the rules are final. Step 5 has not been run.
+
 1. `python -m benchmark.data` until nothing is left (about 160 MB, in batches of 30 files)
 2. `python -m benchmark.run_rules tuning`, then adjust thresholds if needed
 3. `python -m benchmark.freeze rules`, then commit `benchmark/frozen_rules.json`

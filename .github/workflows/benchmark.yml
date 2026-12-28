@@ -29,7 +29,7 @@ jobs:
       - id: pick
         run: |
           if [ -f results/rules_heldout.json ]; then step=none
-          elif [ -f benchmark/frozen.json ]; then step=heldout
+          elif [ -f benchmark/frozen_rules.json ]; then step=heldout
           else step=tuning; fi
           echo "step=$step" | tee -a "$GITHUB_OUTPUT"
 
@@ -51,7 +51,7 @@ jobs:
           path: benchmark/lightcurves
           key: lightcurves-${{ hashFiles('benchmark/stars.csv') }}-${{ github.run_id }}
           restore-keys: lightcurves-${{ hashFiles('benchmark/stars.csv') }}-
-      - run: python -m benchmark.data --max-files 400 --max-mb 400 | tee download.log
+      - run: python -m benchmark.data --max-files 400 --max-mb 400 --max-minutes 40 | tee download.log
       - name: Keep what was fetched, even after a failure
         if: always()
         uses: actions/cache/save@v4

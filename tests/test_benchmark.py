@@ -1,5 +1,6 @@
 import csv
 import json
+from urllib.error import HTTPError
 
 import numpy as np
 import pytest
@@ -60,17 +61,43 @@ def test_download_resumes_and_remembers_missing_files(tmp_path):
         return None if data.STAMPS[4] in url else b"SIMPLE made-up file"
 
     stars = [{"kepid": "757076"}]
-    first = data.download(stars, tmp_path, max_files=4, max_mb=1, get=fake_archive)
+    first = data.download(stars, tmp_path, max_files=4, max_mb=1, get=fake_archive, pause=0)
     assert (first["fetched"], first["still_to_fetch"], first["not_in_archive"]) == (4, 2, 1)
-    second = data.download(stars, tmp_path, max_files=99, max_mb=1, get=fake_archive)
+    second = data.download(stars, tmp_path, max_files=99, max_mb=1, get=fake_archive, pause=0)
     assert (second["fetched"], second["still_to_fetch"]) == (2, 0)
     assert len(asked) == len(set(asked)) == 6
     assert not list(tmp_path.glob("*.part"))
 
 
 def test_download_stops_at_the_size_limit(tmp_path):
-    out = data.download([{"kepid": "1"}], tmp_path, 99, 0.001, get=lambda url: b"x" * 600)
+    out = data.download([{"kepid": "1"}], tmp_path, 99, 0.001,
+                        get=lambda url: b"x" * 600, pause=0)
     assert (out["fetched"], out["still_to_fetch"]) == (2, 4)
+
+
+def busy(code):
+    return HTTPError("https://example.org", code, "made up", {"Retry-After": "40"}, None)
+
+
+def test_busy_archive_is_retried_after_waiting():
+    replies, waits = [busy(503), OSError("dropped"), b"file"], []
+
+    def archive(url):
+        reply = replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+    assert data.patiently("u", archive, waits.append) == b"file"
+    assert waits == [40, 30]  # the archive asked for 40 seconds; the second wait is ours
+
+
+def test_refusal_is_not_retried():
+    def archive(url):
+        raise busy(403)
+
+    with pytest.raises(HTTPError):
+        data.patiently("u", archive, lambda s: pytest.fail("should not wait"))
 
 
 def test_reads_kepler_files_and_drops_bad_readings(tmp_path):

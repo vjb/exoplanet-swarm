@@ -23,6 +23,8 @@ STAMPS = {
     3: "2009350155506", 4: "2010078095331", 5: "2010174085026",
     6: "2010265121752", 7: "2010355172524", 8: "2011073133259",
 }
+WAITS = (15, 30, 60, 120)  # seconds
+PAUSE_BETWEEN_FILES = 0.5
 
 
 def read_stars(split: str | None = None) -> list[dict]:
@@ -37,6 +39,23 @@ def file_name(kepid: str, quarter: int) -> str:
 def file_url(kepid: str, quarter: int) -> str:
     kic = f"{int(kepid):09d}"
     return f"{BASE}/{kic[:4]}/{kic}/{file_name(kepid, quarter)}"
+
+
+def patiently(url: str, get=None, wait=time.sleep) -> bytes | None:
+    """Fetch, but when the archive is busy or the line drops, wait and try again."""
+    get = get or fetch
+    for pause in WAITS:
+        try:
+            return get(url)
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 502, 503, 504):
+                raise
+            after = e.headers.get("Retry-After", "") if e.headers else ""
+            pause = max(pause, int(after) if after.isdigit() else 0)
+        except OSError:  # dropped connection, timeout or part of a file
+            pass
+        wait(pause)
+    return get(url)
 
 
 def fetch(url: str) -> bytes | None:
@@ -56,7 +75,8 @@ def fetch(url: str) -> bytes | None:
     return body
 
 
-def download(stars: list[dict], cache: Path, max_files: int, max_mb: float, get=fetch) -> dict:
+def download(stars: list[dict], cache: Path, max_files: int, max_mb: float, get=patiently,
+             pause: float = PAUSE_BETWEEN_FILES) -> dict:
     """Fetch files not already cached. Safe to stop and run again."""
     cache.mkdir(parents=True, exist_ok=True)
     missing_path = cache / "missing.json"
@@ -82,7 +102,7 @@ def download(stars: list[dict], cache: Path, max_files: int, max_mb: float, get=
             part.write_bytes(body)
             part.replace(path)
             size += len(body)
-            time.sleep(0.1)
+            time.sleep(pause)
     return {"fetched": fetched, "still_to_fetch": waiting, "not_in_archive": len(missing),
             "cache_mb": round(size / 1e6, 1)}
 
